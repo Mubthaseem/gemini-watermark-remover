@@ -339,8 +339,24 @@ function renderCompatBanner() {
 
 detectVideoCapabilities();
 
+// ── Optional 4K Encoding Choice ──────────────────────────────────────────
+let clientVideo4K = false;
+document.querySelectorAll('#videoQualityBar [data-vquality]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#videoQualityBar [data-vquality]').forEach((b) => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    clientVideo4K = btn.dataset.vquality === '4k';
+    if (typeof selectedMode !== 'undefined') {
+      selectedMode = clientVideo4K ? 'combined' : 'delogo';
+    }
+    if (typeof batchMode !== 'undefined') {
+      batchMode = clientVideo4K ? 'combined' : 'delogo';
+    }
+  });
+});
+
 // ── Client-Side Video Engine (WebCodecs + FDnCNN via /gwr/dist/video-preview.html) ─
-function processVideoClientSide(file, onProgress) {
+function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
   return new Promise((resolve, reject) => {
     const iframe = document.createElement('iframe');
     iframe.style.display = 'none';
@@ -381,7 +397,7 @@ function processVideoClientSide(file, onProgress) {
         setVal('allowLowConfidence', true, true);
         setVal('edgeDenoiseStrength', 2.2);
         setVal('residualCleanup', 1.5);
-        setVal('videoBitrateMbps', 25);
+        setVal('videoBitrateMbps', enable4K ? 35 : 14);
 
         const processBtn = doc.getElementById('processBtn');
         processBtn.click();

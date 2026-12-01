@@ -6,6 +6,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://zarc.site/blog.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://zarc.site/guide.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -29,5 +34,65 @@
     <loc>https://zarc.site/contact.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/how-to-remove-gemini-watermark-free.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/reverse-alpha-blending-vs-ai-inpainting.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/remove-veo-video-watermark-in-browser.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/gemini-visible-watermark-vs-synthid.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/48x48-vs-96x96-gemini-watermark-sizes.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/batch-clean-gemini-images-locally.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/fix-h264-halos-around-video-watermarks.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/remove-watermarks-on-iphone-safari.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/custom-roi-box-for-cropped-videos.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/upscale-cleaned-ai-videos-to-4k-uhd.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/why-client-side-privacy-matters-for-ai-media.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zarc.site/blog/open-source-gemini-watermark-remover-architecture.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
