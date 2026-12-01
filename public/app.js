@@ -377,10 +377,15 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
         const doc = iframe.contentDocument;
         const win = iframe.contentWindow;
         const fileInput = doc.getElementById('fileInput');
-        const dt = new DataTransfer();
-        dt.items.add(file);
+        const buf = await file.arrayBuffer();
+        const iframeFile = new win.File([buf], file.name, {
+          type: file.type || 'video/mp4',
+          lastModified: file.lastModified
+        });
+        const dt = new win.DataTransfer();
+        dt.items.add(iframeFile);
         fileInput.files = dt.files;
-        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        fileInput.dispatchEvent(new win.Event('change', { bubbles: true }));
 
         await new Promise((r) => setTimeout(r, 400));
 
