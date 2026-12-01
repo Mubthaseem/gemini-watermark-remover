@@ -394,9 +394,16 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
           if (!el) return;
           if (isCheck) el.checked = Boolean(val);
           else el.value = String(val);
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
+          el.dispatchEvent(new win.Event('input', { bubbles: true }));
+          el.dispatchEvent(new win.Event('change', { bubbles: true }));
         };
+
+        // Wait briefly for initial metadata/detection before applying presets and starting
+        for (let w = 0; w < 20; w++) {
+          const pt = doc.getElementById('progressText')?.textContent || '';
+          if (pt.includes('完成') || pt.includes('就绪')) break;
+          await new Promise((r) => setTimeout(r, 250));
+        }
 
         setVal('adaptiveAlpha', true, true);
         setVal('allowLowConfidence', true, true);
@@ -409,13 +416,16 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
 
         const poll = setInterval(async () => {
           try {
-            const statusText = doc.getElementById('statusText')?.textContent || '';
+            const statusEl = doc.getElementById('status');
+            const statusText = statusEl?.textContent || '';
+            const tone = statusEl?.dataset?.tone || '';
+            const progressLabel = doc.getElementById('progressText')?.textContent || '';
             const barStyle = doc.getElementById('progressBar')?.style?.width || '0%';
             const pct = Math.min(99, Math.round(parseFloat(barStyle) || 0));
             const dlBtn = doc.getElementById('downloadBtn');
             const isReady = dlBtn?.href && dlBtn.getAttribute('aria-disabled') !== 'true' && !dlBtn.disabled;
 
-            if (onProgress) onProgress({ progress: pct, status: statusText });
+            if (onProgress) onProgress({ progress: pct, status: pct > 12 ? `Cleaning (${pct}%)` : 'AI Denoising...' });
 
             if (isReady) {
               clearInterval(poll);
@@ -424,11 +434,11 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
               const outUrl = URL.createObjectURL(blob);
               cleanup();
               resolve({ outUrl, size: blob.size });
-            } else if (/failed|error|不支持|missing webcodecs/i.test(statusText)) {
+            } else if (tone === 'error' || /failed|error|不支持|missing webcodecs|偏低/i.test(statusText + ' ' + progressLabel)) {
               clearInterval(poll);
               clearTimeout(timeoutId);
               cleanup();
-              reject(new Error(statusText || 'Client-side video export failed'));
+              reject(new Error(statusText || progressLabel || 'Client-side video export failed'));
             }
           } catch (e) {
             clearInterval(poll);
