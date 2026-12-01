@@ -269,6 +269,161 @@ const batchList = document.getElementById('batchList');
 const startBatchBtn = document.getElementById('startBatchBtn');
 const clearQueueBtn = document.getElementById('clearQueueBtn');
 const addMoreInput = document.getElementById('addMoreInput');
+const videoCompatBanner = document.getElementById('videoCompatBanner');
+
+// ── Automatic Device & Browser Capability Detection ──────────────────────
+const videoCaps = {
+  hasWebCodecs: typeof VideoDecoder === 'function' && typeof VideoEncoder === 'function',
+  hasSAB: typeof SharedArrayBuffer !== 'undefined',
+  hasWebGPU: Boolean(navigator.gpu),
+  hasBackend: false,
+  checked: false
+};
+
+async function detectVideoCapabilities() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1500);
+    const res = await fetch('/api/health', { signal: ctrl.signal });
+    clearTimeout(timer);
+    videoCaps.hasBackend = res.ok;
+  } catch {
+    videoCaps.hasBackend = false;
+  }
+  videoCaps.checked = true;
+  renderCompatBanner();
+}
+
+function renderCompatBanner() {
+  if (!videoCompatBanner) return;
+  videoCompatBanner.style.display = 'flex';
+
+  if (videoCaps.hasBackend) {
+    videoCompatBanner.className = 'compat-banner compat-ok';
+    videoCompatBanner.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>Full Studio Engine Ready — AI Watermark Removal + 4K UHD FFmpeg Upscaling enabled.</span>
+    `;
+  } else if (videoCaps.hasWebCodecs) {
+    videoCompatBanner.className = 'compat-banner compat-ok';
+    const gpuLabel = videoCaps.hasWebGPU ? 'WebGPU + WebCodecs' : 'WASM + WebCodecs';
+    videoCompatBanner.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>100% Client-Side Video Ready (${gpuLabel}) — Videos are cleaned directly in your browser without uploading.</span>
+    `;
+  } else {
+    videoCompatBanner.className = 'compat-banner compat-err';
+    videoCompatBanner.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>This browser/device does not support WebCodecs hardware video processing. Please use Chrome, Edge, or Safari for Video Cleaner (Image Cleaner works on all devices).</span>
+    `;
+    dropZone.style.opacity = '0.5';
+    dropZone.style.pointerEvents = 'none';
+    browseBtn.disabled = true;
+  }
+}
+
+detectVideoCapabilities();
+
+// ── Client-Side Video Engine (WebCodecs + FDnCNN via /gwr/dist/video-preview.html) ─
+function processVideoClientSide(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.src = '/gwr/dist/video-preview.html';
+    document.body.appendChild(iframe);
+
+    const cleanup = () => {
+      try { iframe.remove(); } catch {}
+    };
+
+    const timeoutId = setTimeout(() => {
+      cleanup();
+      reject(new Error('Client-side video processing timed out.'));
+    }, 10 * 60 * 1000);
+
+    iframe.onload = async () => {
+      try {
+        const doc = iframe.contentDocument;
+        const win = iframe.contentWindow;
+        const fileInput = doc.getElementById('fileInput');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+        await new Promise((r) => setTimeout(r, 400));
+
+        const setVal = (id, val, isCheck = false) => {
+          const el = doc.getElementById(id);
+          if (!el) return;
+          if (isCheck) el.checked = Boolean(val);
+          else el.value = String(val);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        setVal('adaptiveAlpha', true, true);
+        setVal('allowLowConfidence', true, true);
+        setVal('edgeDenoiseStrength', 2.2);
+        setVal('residualCleanup', 1.5);
+        setVal('videoBitrateMbps', 25);
+
+        const processBtn = doc.getElementById('processBtn');
+        processBtn.click();
+
+        const poll = setInterval(async () => {
+          try {
+            const statusText = doc.getElementById('statusText')?.textContent || '';
+            const barStyle = doc.getElementById('progressBar')?.style?.width || '0%';
+            const pct = Math.min(99, Math.round(parseFloat(barStyle) || 0));
+            const dlBtn = doc.getElementById('downloadBtn');
+            const isReady = dlBtn?.href && dlBtn.getAttribute('aria-disabled') !== 'true' && !dlBtn.disabled;
+
+            if (onProgress) onProgress({ progress: pct, status: statusText });
+
+            if (isReady) {
+              clearInterval(poll);
+              clearTimeout(timeoutId);
+              const blob = await win.fetch(dlBtn.href).then((r) => r.blob());
+              const outUrl = URL.createObjectURL(blob);
+              cleanup();
+              resolve({ outUrl, size: blob.size });
+            } else if (/failed|error|不支持|missing webcodecs/i.test(statusText)) {
+              clearInterval(poll);
+              clearTimeout(timeoutId);
+              cleanup();
+              reject(new Error(statusText || 'Client-side video export failed'));
+            }
+          } catch (e) {
+            clearInterval(poll);
+            clearTimeout(timeoutId);
+            cleanup();
+            reject(e);
+          }
+        }, 500);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        cleanup();
+        reject(err);
+      }
+    };
+
+    iframe.onerror = () => {
+      clearTimeout(timeoutId);
+      cleanup();
+      reject(new Error('Failed to load client-side video engine.'));
+    };
+  });
+}
 
 document.querySelectorAll('.mode-card').forEach((card) => {
   card.addEventListener('click', () => {
@@ -320,6 +475,10 @@ addMoreInput.addEventListener('change', () => {
 });
 
 function handleFilesSelected(files) {
+  if (!videoCaps.hasBackend && !videoCaps.hasWebCodecs) {
+    alert('Video processing requires WebCodecs (Chrome, Edge, or Safari).');
+    return;
+  }
   const videoFiles = files.filter((f) => f.type.startsWith('video/') || /\.(mp4|mov|webm|mkv)$/i.test(f.name));
   if (!videoFiles.length) return;
   if (videoFiles.length === 1 && batchQueue.length === 0) {
@@ -361,6 +520,41 @@ document.getElementById('restartBtn').addEventListener('click', resetToUpload);
 
 function handleSingleFileUpload(file) {
   if (!file) return;
+
+  // Client-side static hosting mode (e.g., Vercel): run WebCodecs + FDnCNN directly in browser
+  if (!videoCaps.hasBackend) {
+    if (!videoCaps.hasWebCodecs) {
+      alert('Video processing is not supported on this browser/device.');
+      return;
+    }
+    uploadSection.style.display = 'none';
+    progressSection.style.display = 'block';
+    progressBar.style.width = '2%';
+    statPercent.textContent = '0%';
+    statSpeed.textContent = 'Client';
+    statFps.textContent = 'WebCodecs';
+    statEta.textContent = 'Initializing...';
+
+    processVideoClientSide(file, ({ progress, status }) => {
+      progressBar.style.width = `${progress}%`;
+      statPercent.textContent = `${progress}%`;
+      if (status) statEta.textContent = status.slice(0, 28);
+    })
+      .then(({ outUrl }) => {
+        progressSection.style.display = 'none';
+        resultSection.style.display = 'block';
+        resultVideo.src = outUrl;
+        resultVideo.load();
+        downloadBtn.href = outUrl;
+        downloadBtn.download = `Clean_${file.name.replace(/\.[^.]+$/, '')}.mp4`;
+      })
+      .catch((err) => {
+        alert('Client-side video error: ' + err.message);
+        resetToUpload();
+      });
+    return;
+  }
+
   const formData = new FormData();
   formData.append('video', file);
 
@@ -731,6 +925,34 @@ async function runNextBatchItem() {
   el.querySelector('.batch-item-meta').textContent = 'Uploading...';
 
   try {
+    if (!videoCaps.hasBackend) {
+      el.querySelector('.batch-item-status').textContent = 'Cleaning';
+      el.querySelector('.batch-item-meta').textContent = `${(next.file.size / 1048576).toFixed(1)} MB · Client-Side WebCodecs`;
+      const { outUrl } = await processVideoClientSide(next.file, ({ progress }) => {
+        const fill = el.querySelector('.batch-item-bar-fill');
+        const pct = el.querySelector('.batch-item-pct');
+        const stat = el.querySelector('.batch-item-status');
+        if (fill) fill.style.width = `${progress}%`;
+        if (pct) pct.textContent = `${progress}%`;
+        if (stat) stat.textContent = `${progress}%`;
+      });
+      next.status = 'done';
+      next.outputUrl = outUrl;
+      el.classList.remove('active');
+      el.classList.add('done');
+      el.querySelector('.batch-item-bar-fill').style.width = '100%';
+      el.querySelector('.batch-item-pct').textContent = '100%';
+      const stat = el.querySelector('.batch-item-status');
+      stat.textContent = 'Done';
+      stat.className = 'batch-item-status status-done';
+      const dlLink = el.querySelector('.batch-item-dl');
+      dlLink.href = outUrl;
+      dlLink.download = `Clean_${next.name.replace(/\.[^.]+$/, '')}.mp4`;
+      dlLink.style.display = 'inline-flex';
+      runNextBatchItem();
+      return;
+    }
+
     const form = new FormData();
     form.append('video', next.file);
     const upRes = await fetch('/api/upload', { method: 'POST', body: form });

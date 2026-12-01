@@ -5,6 +5,7 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
+    "build": "node scripts/copy-gwr.mjs",
     "start": "node server.js"
   },
   "dependencies": {

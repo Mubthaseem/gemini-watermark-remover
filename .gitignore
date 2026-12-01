@@ -2,5 +2,6 @@ node_modules/
 uploads/
 outputs/
 public/frames/
+public/gwr/
 .env
 *.log

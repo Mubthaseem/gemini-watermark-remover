@@ -992,6 +992,37 @@ a:hover {
   font-weight: 700;
 }
 
+/* Device Compatibility Banner */
+.compat-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+}
+
+.compat-ok {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.compat-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.compat-err {
+  background: var(--danger-soft);
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
 /* Site Footer */
 .site-footer {
   background: var(--bg-card);

@@ -248,6 +248,10 @@ function getAutoWatermarkBox(width, height) {
   }
 }
 
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, engine: 'ffmpeg+gwr' });
+});
+
 // 1. Upload Video & Probe
 app.post('/api/upload', apiLimiter, upload.single('video'), async (req, res) => {
   try {
