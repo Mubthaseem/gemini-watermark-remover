@@ -34,7 +34,7 @@ Open `http://localhost:4000` in your browser.
 
 ## Static Deployment (Vercel)
 
-The repository is preconfigured with `vercel.json` (`npm run build` copies `@pilio/gemini-watermark-remover` browser assets into `public/gwr/` and serves `public/` with `COOP` / `COEP` / `CSP` headers).
+The repository is preconfigured with `vercel.json` (`npm run build` bundles the client-side browser assets into `public/gwr/` and serves `public/` with `COOP` / `COEP` / `CSP` headers).
 
 ---
 

@@ -157,7 +157,7 @@ const posts = [
     category: 'Engineering',
     readTime: '5 min read',
     date: '2026-12-01',
-    description: 'A technical look at how @pilio/gemini-watermark-remover, WebCodecs, Express security hardening, and Vercel static hosting fit together.',
+    description: 'A technical look at how Reverse Alpha Blending, WebCodecs, Express security hardening, and Vercel static hosting fit together.',
     sections: [
       ['Dual-Mode Design: Static Edge + Local Studio', 'On static hosting like Vercel, the app detects the absence of a backend and switches automatically to 100% browser-side Canvas and WebCodecs processing. When run locally with Node.js, it unlocks FFmpeg 4K UHD pipelines.'],
       ['Hardened Local Backend', 'The optional Express server uses Helmet, express-rate-limit, p-limit concurrency caps, Multer v2 MIME+extension validation, and automatic 1-hour temporary file purging.'],
