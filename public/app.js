@@ -408,6 +408,8 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
           await new Promise((r) => setTimeout(r, 250));
         }
 
+        win.__gwrVideoOverrideAllowLowConfidence = true;
+
         setVal('adaptiveAlpha', true, true);
         setVal('allowLowConfidence', true, true);
         setVal('edgeDenoiseStrength', 2.2);
@@ -415,10 +417,14 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
         setVal('videoBitrateMbps', enable4K ? 35 : 14);
 
         const processBtn = doc.getElementById('processBtn');
+        let retriedLowConf = false;
         processBtn.click();
 
         const poll = setInterval(async () => {
           try {
+            const lowConfEl = doc.getElementById('allowLowConfidence');
+            if (lowConfEl && !lowConfEl.checked) lowConfEl.checked = true;
+
             const statusEl = doc.getElementById('status');
             const statusText = statusEl?.textContent || '';
             const tone = statusEl?.dataset?.tone || '';
@@ -437,7 +443,11 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
               const outUrl = URL.createObjectURL(blob);
               cleanup();
               resolve({ outUrl, size: blob.size });
-            } else if (tone === 'error' || /failed|error|不支持|missing webcodecs|偏低/i.test(statusText + ' ' + progressLabel)) {
+            } else if (!retriedLowConf && /置信度偏低/.test(statusText + ' ' + progressLabel)) {
+              retriedLowConf = true;
+              if (lowConfEl) lowConfEl.checked = true;
+              processBtn.click();
+            } else if (tone === 'error' || /failed|error|不支持|missing webcodecs/i.test(statusText + ' ' + progressLabel)) {
               clearInterval(poll);
               clearTimeout(timeoutId);
               cleanup();
