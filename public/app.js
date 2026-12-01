@@ -286,7 +286,13 @@ async function detectVideoCapabilities() {
     const timer = setTimeout(() => ctrl.abort(), 1500);
     const res = await fetch('/api/health', { signal: ctrl.signal });
     clearTimeout(timer);
-    videoCaps.hasBackend = res.ok;
+    const ct = res.headers.get('content-type') || '';
+    if (res.ok && ct.includes('application/json')) {
+      const data = await res.json();
+      videoCaps.hasBackend = Boolean(data && data.ok === true);
+    } else {
+      videoCaps.hasBackend = false;
+    }
   } catch {
     videoCaps.hasBackend = false;
   }
