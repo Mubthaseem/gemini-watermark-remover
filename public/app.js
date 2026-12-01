@@ -392,10 +392,13 @@ function processVideoClientSide(file, onProgress, enable4K = clientVideo4K) {
         const setVal = (id, val, isCheck = false) => {
           const el = doc.getElementById(id);
           if (!el) return;
-          if (isCheck) el.checked = Boolean(val);
-          else el.value = String(val);
-          el.dispatchEvent(new win.Event('input', { bubbles: true }));
-          el.dispatchEvent(new win.Event('change', { bubbles: true }));
+          if (isCheck) {
+            if (el.checked !== Boolean(val)) el.click();
+          } else {
+            el.value = String(val);
+            el.dispatchEvent(new win.Event('input', { bubbles: true }));
+            el.dispatchEvent(new win.Event('change', { bubbles: true }));
+          }
         };
 
         // Wait briefly for initial metadata/detection before applying presets and starting
