@@ -999,3 +999,28 @@ function shortName(name, max = 36) {
 }
 
 resetToUpload();
+
+// ── UI Accordion & Smooth Scroll CTAs ────────────────────────────────────
+document.querySelectorAll('.faq-trigger').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const row = btn.closest('.faq-row');
+    if (!row) return;
+    const isOpen = row.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(isOpen));
+  });
+});
+
+document.querySelectorAll('.js-scroll-studio').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById('studioTop');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+document.querySelectorAll('.js-switch-video').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (tabVideoBtn) tabVideoBtn.click();
+    const target = document.getElementById('studioTop');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
