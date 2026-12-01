@@ -11,7 +11,10 @@
     "@pilio/gemini-watermark-remover": "^1.0.47",
     "cors": "^2.8.5",
     "express": "^4.21.2",
-    "multer": "^1.4.5-lts.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "p-limit": "^7.3.3",
     "playwright": "^1.65.1"
   }
 }

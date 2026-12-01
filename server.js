@@ -1,6 +1,9 @@
 import express from 'express';
 import multer from 'multer';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import pLimit from 'p-limit';
 import path from 'path';
 import fs from 'fs';
 import { spawn, execFile, execFileSync } from 'child_process';
@@ -12,12 +15,39 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const processLimit = pLimit(2); // Max 2 concurrent video jobs to prevent CPU/RAM DoS
 
-app.use(cors());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'", "https://pagead2.googlesyndication.com", "https://partner.googleadservices.com", "https://tpc.googlesyndication.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "blob:", "https://pagead2.googlesyndication.com"],
+      mediaSrc: ["'self'", "blob:"],
+      connectSrc: ["'self'", "blob:", "https://pagead2.googlesyndication.com"],
+      frameSrc: ["'self'", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"]
+    }
+  },
+  crossOriginEmbedderPolicy: { policy: 'credentialless' },
+  crossOriginOpenerPolicy: { policy: 'same-origin' }
+}));
+
+const allowedOrigin = process.env.ALLOWED_ORIGIN;
+app.use(cors(allowedOrigin ? { origin: allowedOrigin } : undefined));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Disable HTTP caching so browsers always load fresh JS/CSS/HTML during updates
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a few minutes and try again.' }
+});
+
+// Disable HTTP caching for dynamic HTML/JS updates
 app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -28,14 +58,16 @@ app.use((req, res, next) => {
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const OUTPUTS_DIR = path.join(__dirname, 'outputs');
 const FRAMES_DIR = path.join(__dirname, 'public', 'frames');
+const GWR_PKG_DIR = path.join(__dirname, 'node_modules', '@pilio', 'gemini-watermark-remover');
 
 [UPLOADS_DIR, OUTPUTS_DIR, FRAMES_DIR].forEach((dir) => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(UPLOADS_DIR));
 app.use('/outputs', express.static(OUTPUTS_DIR));
+app.use('/gwr/src', express.static(path.join(GWR_PKG_DIR, 'src')));
+app.use('/gwr/dist', express.static(path.join(GWR_PKG_DIR, 'dist')));
 
 const ALLOWED_EXTENSIONS = new Set(['.mp4', '.mov', '.webm', '.mkv']);
 
@@ -217,7 +249,7 @@ function getAutoWatermarkBox(width, height) {
 }
 
 // 1. Upload Video & Probe
-app.post('/api/upload', upload.single('video'), async (req, res) => {
+app.post('/api/upload', apiLimiter, upload.single('video'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No video file provided.' });
@@ -266,7 +298,7 @@ app.post('/api/upload', upload.single('video'), async (req, res) => {
 });
 
 // 2. Start Processing Job
-app.post('/api/process', async (req, res) => {
+app.post('/api/process', apiLimiter, async (req, res) => {
   const { jobId, mode = 'combined', watermark, isCustom = false, upscaleTarget = '4k', sharpness = 'normal' } = req.body;
 
   const job = jobs.get(jobId);
@@ -433,7 +465,7 @@ app.post('/api/process', async (req, res) => {
     const stage1Span = mode === 'delogo' ? 99 : 55;
     job.eta = 'AI Denoising...';
 
-    removeVideoWatermarkFromFile(job.inputPath, {
+    processLimit(() => removeVideoWatermarkFromFile(job.inputPath, {
       outputPath: gwrTarget,
       adaptiveAlpha: true,
       edgeDenoiseStrength: 2.2,
@@ -446,7 +478,7 @@ app.post('/api/process', async (req, res) => {
           job.eta = `Frame ${p.processedFrames}/${p.frameEstimate}`;
         }
       }
-    })
+    }))
       .then(() => {
         if (mode === 'delogo') {
           for (const f of tempFiles) fs.unlink(f, () => {});
@@ -558,9 +590,33 @@ app.get('/api/download/:jobId', (req, res) => {
   res.download(job.outputPath, downloadName);
 });
 
+// Periodic cleanup of files & job metadata older than 1 hour
+const FILE_TTL_MS = 60 * 60 * 1000;
+setInterval(() => {
+  const cutoff = Date.now() - FILE_TTL_MS;
+  for (const dir of [UPLOADS_DIR, OUTPUTS_DIR, FRAMES_DIR]) {
+    fs.readdir(dir, (err, files) => {
+      if (err) return;
+      for (const file of files) {
+        const fullPath = path.join(dir, file);
+        fs.stat(fullPath, (statErr, stats) => {
+          if (!statErr && stats.isFile() && stats.mtimeMs < cutoff) {
+            fs.unlink(fullPath, () => {});
+          }
+        });
+      }
+    });
+  }
+  for (const [id, job] of jobs.entries()) {
+    if (job.status !== 'processing' && Number(id.split('-')[0]) < cutoff) {
+      jobs.delete(id);
+    }
+  }
+}, 15 * 60 * 1000);
+
 app.listen(PORT, () => {
   console.log(`=======================================================`);
-  console.log(`🚀 Video Cleaner & 4K Studio is running!`);
-  console.log(`📍 Web Interface: http://localhost:${PORT}`);
+  console.log(`Video Cleaner & 4K Studio is running!`);
+  console.log(`Web Interface: http://localhost:${PORT}`);
   console.log(`=======================================================`);
 });

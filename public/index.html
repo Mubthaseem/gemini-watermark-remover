@@ -3,361 +3,487 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Video Cleaner &amp; 4K Studio — AI Watermark Remover &amp; Upscaler</title>
+  <title>Gemini Watermark Remover — Free Lossless Image &amp; 4K Video Cleaner</title>
+  <meta name="description" content="Remove visible Google Gemini and Veo watermarks from images and videos using lossless Reverse Alpha Blending and optional 4K UHD upscaling. 100% open-source.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
-  <div class="app-background">
-    <div class="glow-sphere glow-1"></div>
-    <div class="glow-sphere glow-2"></div>
-  </div>
-
-  <header class="app-header">
-    <div class="header-container">
-      <div class="brand">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
         <div class="brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="23 7 16 12 23 17 23 7"></polygon>
-            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
           </svg>
         </div>
         <div>
-          <h1>Video Cleaner &amp; 4K Studio</h1>
-          <span class="brand-badge">AI Watermark Removal &amp; 4K UHD</span>
+          <div class="brand-title">Gemini Watermark Remover</div>
+          <div class="brand-sub">Lossless Image &amp; 4K Video Studio</div>
         </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="btn-header" id="openGuideBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="active">Studio</a>
+        <a href="guide.html">Guide</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+        <a href="https://github.com/Mubthaseem/gemini-watermark-remover" target="_blank" rel="noopener noreferrer" class="btn-github" title="Star on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
           </svg>
-          How to Use
-        </button>
-        <div class="header-status">
-          <span class="status-dot"></span>
-          <span>Local GPU Engine Ready</span>
-        </div>
-      </div>
+          <span>Open Source</span>
+          <span class="star-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            Star
+          </span>
+        </a>
+      </nav>
     </div>
   </header>
 
   <main class="main-container">
-
-    <!-- ═══════════════════════════════════════════════════════
-         BATCH QUEUE PANEL — shown after first file(s) selected
-         ═══════════════════════════════════════════════════════ -->
-    <section id="batchSection" class="card batch-card" style="display:none;">
-      <div class="batch-header">
-        <div>
-          <h2>Batch Queue</h2>
-          <p class="batch-subtext">Videos are processed one at a time to prevent system overload.</p>
-        </div>
-        <div class="batch-actions">
-          <span class="batch-count-badge" id="batchCountBadge">0 videos</span>
-          <label class="btn btn-ghost" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-            &#xFF0B; Add More
-            <input type="file" id="addMoreInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" hidden multiple>
-          </label>
-          <button type="button" class="btn btn-action" id="startBatchBtn">&#9654; Start All</button>
-          <button type="button" class="btn btn-ghost" id="clearQueueBtn">&#x2715; Clear</button>
-        </div>
+    <section class="hero">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>100% Client-Side Image Cleaning • Open Source MIT</span>
       </div>
-      <!-- Settings bar: apply same settings to all batch videos -->
-      <div class="batch-settings-bar">
-        <span class="batch-settings-label">Apply to all:</span>
-        <div class="mode-pills">
-          <button class="mode-pill selected" data-bmode="combined">&#9889; Clean + 4K</button>
-          <button class="mode-pill" data-bmode="delogo">&#127919; Watermark Only</button>
-          <button class="mode-pill" data-bmode="upscale">&#127775; 4K Only</button>
-        </div>
-        <span class="batch-settings-label" style="margin-left:12px;">Sharpness:</span>
-        <div class="mode-pills">
-          <button class="mode-pill selected" data-bsharp="crisp">Ultra Crisp</button>
-          <button class="mode-pill" data-bsharp="normal">Natural</button>
-        </div>
-      </div>
-      <div class="batch-list" id="batchList"></div>
+      <h1>Remove Gemini &amp; Veo Watermarks Losslessly</h1>
+      <p>Clean visible Google Gemini image and Veo video watermarks with exact Reverse Alpha Blending—no blurry smudges, no paywalls, and optional 4K UHD upscaling.</p>
     </section>
 
-    <!-- STEP 1: UPLOAD ZONE -->
-    <section id="uploadSection" class="card upload-card active">
-      <input type="file" id="videoFileInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" hidden multiple>
-      <div class="drop-zone" id="dropZone">
-        <div class="drop-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
+    <!-- IMAGE / VIDEO TAB SWITCHER -->
+    <div class="studio-tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabImageBtn" role="tab" aria-selected="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        Image Cleaner (Instant Browser)
+      </button>
+      <button type="button" class="tab-btn" id="tabVideoBtn" role="tab" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+        Video Cleaner &amp; 4K Studio
+      </button>
+    </div>
+
+    <!-- ===============================================================
+         IMAGE WORKSPACE (100% Client-Side)
+         =============================================================== -->
+    <div id="imageWorkspace">
+      <section class="card">
+        <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp" hidden multiple>
+        <div class="drop-zone" id="imageDropZone">
+          <div class="drop-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h2>Drop Gemini images here</h2>
+          <p class="drop-subtext">Processed 100% locally in your browser (never uploaded) • Supports PNG, JPG, WebP &amp; batch selection</p>
+          <button type="button" class="btn btn-primary" id="browseImageBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            Select Image(s)
+          </button>
         </div>
-        <h2>Drag &amp; Drop videos here</h2>
-        <p class="drop-subtext">Select <strong>multiple files</strong> at once &bull; MP4, MOV, WEBM up to 2GB each</p>
-        <button type="button" class="btn btn-primary" id="browseBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="16"></line>
-            <line x1="8" y1="12" x2="16" y2="12"></line>
-          </svg>
-          Browse Video Files
-        </button>
-      </div>
+      </section>
 
-      <div class="upload-loading" id="uploadLoading" style="display: none;">
-        <div class="spinner" style="margin: 0 auto 20px; width: 44px; height: 44px;"></div>
-        <h2>Uploading and Inspecting Video...</h2>
-        <p class="drop-subtext">Extracting metadata and analyzing watermark locations...</p>
-      </div>
-    </section>
-
-    <!-- STEP 2: CONFIGURE & INTERACTIVE SELECTION -->
-    <section id="configSection" class="card config-card" style="display: none;">
-      <div class="card-header">
-        <div>
-          <h2 id="configVideoName">video.mp4</h2>
-          <div class="video-badges" id="videoBadges">
-            <span class="badge" id="badgeRes">1080 x 1920</span>
-            <span class="badge" id="badgeDuration">15.0s</span>
-            <span class="badge" id="badgeFps">24 FPS</span>
-            <span class="badge" id="badgeSize">18.5 MB</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-ghost" id="changeVideoBtn" onclick="resetToUpload()">Change Video</button>
-      </div>
-
-      <!-- WORKFLOW MODE SELECTOR -->
-      <div class="section-block">
-        <label class="block-title">Choose Enhancement Workflow</label>
-        <div class="mode-grid">
-          <div class="mode-card selected" data-mode="combined">
-            <div class="mode-header">
-              <span class="mode-icon">&#9889;</span>
-              <span class="mode-tag">RECOMMENDED</span>
-            </div>
-            <h3>1-Click Clean &amp; 4K</h3>
-            <p>Removes AI watermark and upscales to 4K UHD in one super-fast pass.</p>
-          </div>
-
-          <div class="mode-card" data-mode="delogo">
-            <div class="mode-header">
-              <span class="mode-icon">&#127919;</span>
-            </div>
-            <h3>Watermark Removal Only</h3>
-            <p>Seamlessly erases watermarks and logos at native source resolution.</p>
-          </div>
-
-          <div class="mode-card" data-mode="upscale">
-            <div class="mode-header">
-              <span class="mode-icon">&#127775;</span>
-            </div>
-            <h3>4K UHD Upscale Only</h3>
-            <p>Enhances edge clarity with Lanczos resampling and sharpness filter.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- WATERMARK SELECTOR CANVAS -->
-      <div class="section-block" id="watermarkSettingsBlock">
-        <div class="roi-header">
+      <!-- Single Image Preview & Before/After Slider -->
+      <section id="imageResultCard" class="card" style="display: none;">
+        <div class="card-header">
           <div>
-            <label class="block-title">Watermark Target Region</label>
-            <p class="roi-help">Auto-detected for Google Veo/Gemini. You can also draw a custom box below.</p>
+            <h2 id="imageResultName">Cleaned Image</h2>
+            <div class="video-badges">
+              <span class="badge" id="imageMetaBadge">0 x 0</span>
+              <span class="badge" id="imageStatusBadge">Lossless Reverse Alpha</span>
+            </div>
           </div>
-          <div class="roi-controls">
-            <button type="button" class="btn-pill active" id="modeAutoBtn">&#10024; Auto-Detect</button>
-            <button type="button" class="btn-pill" id="modeCustomBtn">&#9999;&#65039; Draw Custom Box</button>
+          <div class="batch-actions">
+            <a id="imageDownloadBtn" class="btn btn-success" href="#" download>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download Lossless PNG
+            </a>
+            <button type="button" class="btn btn-ghost" id="resetImageBtn">Clean Another</button>
           </div>
         </div>
 
-        <div class="canvas-wrapper">
-          <div class="canvas-container" id="canvasContainer">
-            <img id="sampleFrameImg" alt="Video Frame" crossOrigin="anonymous">
-            <canvas id="roiCanvas"></canvas>
+        <div class="compare-wrapper">
+          <img id="imageAfterImg" alt="Cleaned Image">
+          <div class="compare-before" id="compareBeforeBox">
+            <img id="imageBeforeImg" alt="Original Image">
+          </div>
+          <div class="compare-divider" id="compareDivider"></div>
+        </div>
+        <input type="range" class="compare-range" id="compareRange" min="0" max="100" value="50" aria-label="Before and after comparison slider">
+        <div class="compare-labels">
+          <span>Original (With Watermark)</span>
+          <span>Cleaned (Watermark Removed)</span>
+        </div>
+      </section>
+
+      <!-- Batch Image Results -->
+      <section id="imageBatchCard" class="card" style="display: none;">
+        <div class="batch-header">
+          <div>
+            <h2>Batch Image Results</h2>
+            <p class="batch-subtext">All images cleaned locally in your browser.</p>
+          </div>
+          <div class="batch-actions">
+            <span class="batch-count-badge" id="imageBatchCount">0 images</span>
+            <button type="button" class="btn btn-ghost" id="clearImageBatchBtn">Clear</button>
+          </div>
+        </div>
+        <div class="batch-list" id="imageBatchList"></div>
+      </section>
+    </div>
+
+    <!-- ===============================================================
+         VIDEO WORKSPACE
+         =============================================================== -->
+    <div id="videoWorkspace" style="display: none;">
+      <!-- BATCH QUEUE PANEL -->
+      <section id="batchSection" class="card batch-card" style="display: none;">
+        <div class="batch-header">
+          <div>
+            <h2>Batch Video Queue</h2>
+            <p class="batch-subtext">Videos are processed sequentially with AI FDnCNN denoising to prevent system overload.</p>
+          </div>
+          <div class="batch-actions">
+            <span class="batch-count-badge" id="batchCountBadge">0 videos</span>
+            <label class="btn btn-ghost" style="cursor: pointer;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add More
+              <input type="file" id="addMoreInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" hidden multiple>
+            </label>
+            <button type="button" class="btn btn-primary" id="startBatchBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Start All
+            </button>
+            <button type="button" class="btn btn-ghost" id="clearQueueBtn">Clear</button>
           </div>
         </div>
 
-        <div class="coords-bar" id="coordsBar">
-          <span id="coordsText">Region: Auto Veo Star (x: 862, y: 1702, 76x76)</span>
+        <div class="batch-settings-bar">
+          <span class="batch-settings-label">Workflow:</span>
+          <div class="mode-pills">
+            <button type="button" class="btn-pill selected" data-bmode="combined">Clean + 4K</button>
+            <button type="button" class="btn-pill" data-bmode="delogo">Watermark Only</button>
+            <button type="button" class="btn-pill" data-bmode="upscale">4K Upscale Only</button>
+          </div>
+          <span class="batch-settings-label" style="margin-left: 8px;">Sharpness:</span>
+          <div class="mode-pills">
+            <button type="button" class="btn-pill selected" data-bsharp="crisp">Ultra Crisp</button>
+            <button type="button" class="btn-pill" data-bsharp="normal">Natural</button>
+          </div>
         </div>
-      </div>
+        <div class="batch-list" id="batchList"></div>
+      </section>
 
-      <!-- 4K SETTINGS -->
-      <div class="section-block" id="upscaleSettingsBlock">
-        <label class="block-title">4K Quality Tuning</label>
-        <div class="upscale-options">
-          <label class="option-pill selected">
-            <input type="radio" name="sharpness" value="crisp" checked>
-            <span>Ultra Crisp (Lanczos + High Unsharp Mask)</span>
-          </label>
-          <label class="option-pill">
-            <input type="radio" name="sharpness" value="normal">
-            <span>Natural Balanced</span>
-          </label>
+      <!-- STEP 1: VIDEO UPLOAD ZONE -->
+      <section id="uploadSection" class="card upload-card">
+        <input type="file" id="videoFileInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" hidden multiple>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"></polygon>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+          </div>
+          <h2>Drag &amp; Drop videos here</h2>
+          <p class="drop-subtext">Select single or multiple videos • Supports MP4, MOV, WebM, MKV (Portrait 9:16 &amp; Landscape 16:9)</p>
+          <button type="button" class="btn btn-primary" id="browseBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            Browse Video Files
+          </button>
         </div>
-      </div>
 
-      <!-- ACTION BUTTON -->
-      <div class="action-footer">
-        <button type="button" class="btn btn-action" id="startProcessBtn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          Start 4K Enhancer &amp; Clean
-        </button>
-      </div>
-    </section>
+        <div class="upload-loading" id="uploadLoading" style="display: none;">
+          <div class="spinner" style="margin: 0 auto 16px;"></div>
+          <h2>Inspecting Video...</h2>
+          <p class="drop-subtext">Extracting metadata and preview frame...</p>
+        </div>
+      </section>
 
-    <!-- STEP 3: LIVE PROGRESS DASHBOARD -->
-    <section id="progressSection" class="card progress-card" style="display: none;">
-      <div class="progress-header">
-        <div class="spinner"></div>
+      <!-- STEP 2: CONFIGURE & ROI SELECTION -->
+      <section id="configSection" class="card config-card" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h2 id="configVideoName">video.mp4</h2>
+            <div class="video-badges">
+              <span class="badge" id="badgeRes">1080 x 1920</span>
+              <span class="badge" id="badgeDuration">0.0s</span>
+              <span class="badge" id="badgeFps">24 FPS</span>
+              <span class="badge" id="badgeSize">0.0 MB</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="changeVideoBtn">Change Video</button>
+        </div>
+
+        <div class="section-block">
+          <label class="block-title">Choose Workflow</label>
+          <div class="mode-grid">
+            <div class="mode-card selected" data-mode="combined">
+              <div class="mode-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span class="mode-tag">RECOMMENDED</span>
+              </div>
+              <h3>Clean &amp; 4K Upscale</h3>
+              <p>Removes Gemini/Veo watermark via AI FDnCNN + Reverse Alpha, then upscales to 4K UHD.</p>
+            </div>
+
+            <div class="mode-card" data-mode="delogo">
+              <div class="mode-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <h3>Watermark Removal Only</h3>
+              <p>Erases visible watermarks at native source resolution with zero upscaling overhead.</p>
+            </div>
+
+            <div class="mode-card" data-mode="upscale">
+              <div class="mode-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              </div>
+              <h3>4K UHD Upscale Only</h3>
+              <p>Enhances sharpness and resolution using Lanczos resampling and unsharp masking.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block" id="watermarkSettingsBlock">
+          <div class="roi-header">
+            <div>
+              <label class="block-title">Watermark Target Region</label>
+              <p class="roi-help">Use Auto-Detect for Gemini/Veo, or Draw Custom Box for resized/cropped videos.</p>
+            </div>
+            <div class="roi-controls">
+              <button type="button" class="btn-pill active" id="modeAutoBtn">Auto-Detect (AI Engine)</button>
+              <button type="button" class="btn-pill" id="modeCustomBtn">Draw Custom Box</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <div class="canvas-container" id="canvasContainer">
+              <img id="sampleFrameImg" alt="Video Frame Preview">
+              <canvas id="roiCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="coords-bar">
+            <span id="coordsText">Target Region: Auto-Detect</span>
+          </div>
+        </div>
+
+        <div class="section-block" id="upscaleSettingsBlock">
+          <label class="block-title">4K Quality Tuning</label>
+          <div class="upscale-options">
+            <label class="option-pill selected">
+              <input type="radio" name="sharpness" value="crisp" checked>
+              <span>Ultra Crisp (Lanczos + High Unsharp Mask)</span>
+            </label>
+            <label class="option-pill">
+              <input type="radio" name="sharpness" value="normal">
+              <span>Natural Balanced</span>
+            </label>
+          </div>
+        </div>
+
         <div>
-          <h2>Processing Video...</h2>
-          <p class="progress-subtext" id="progressStatusText">Running high-fidelity 2D inpainting &amp; 4K UHD encoding</p>
+          <button type="button" class="btn btn-primary" id="startProcessBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Start Processing
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: LIVE PROGRESS DASHBOARD -->
+      <section id="progressSection" class="card progress-card" style="display: none;">
+        <div class="progress-header">
+          <div class="spinner"></div>
+          <div>
+            <h2>Processing Video...</h2>
+            <p class="progress-subtext" id="progressStatusText">Running AI watermark removal &amp; encoding</p>
+          </div>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Progress</span>
+            <span class="stat-value" id="statPercent">0%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Encoding Speed</span>
+            <span class="stat-value" id="statSpeed">--</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Processing FPS</span>
+            <span class="stat-value" id="statFps">--</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Status / ETA</span>
+            <span class="stat-value" id="statEta">Calculating...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: RESULT & DOWNLOAD -->
+      <section id="resultSection" class="card result-card" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h2>Video Successfully Cleaned</h2>
+            <p class="drop-subtext" style="margin-bottom: 0;">Your processed MP4 is ready for preview and download.</p>
+          </div>
+        </div>
+
+        <div class="video-player-wrapper">
+          <video id="resultVideo" controls playsinline></video>
+        </div>
+
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn btn-success" href="#" download>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Clean Video
+          </a>
+          <button type="button" class="btn btn-ghost" id="restartBtn">Process Another Video</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- AdSense-Safe Reserved Container (Prevents CLS) -->
+    <div class="ad-slot" aria-label="Advertisement">
+      <span>Ad Space Reserved</span>
+    </div>
+
+    <!-- ===============================================================
+         EDITORIAL & FAQ CONTENT (AdSense Value & User Education)
+         =============================================================== -->
+    <section class="editorial-section">
+      <div class="card">
+        <h2>How Lossless Reverse Alpha Blending Works</h2>
+        <p class="drop-subtext" style="margin-top: 6px; margin-bottom: 14px;">
+          Unlike traditional AI inpainting tools that guess and blur pixels behind a logo, Gemini Watermark Remover uses exact mathematical unblending.
+        </p>
+        <div class="editorial-grid">
+          <div class="info-box">
+            <div class="info-box-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3>100% Private Image Processing</h3>
+            <p>All image watermark removal runs directly inside your browser via HTML5 Canvas. Your images are never uploaded to external servers.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-box-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3>AI Denoising + Reverse Alpha</h3>
+            <p>For videos, Reverse Alpha Blending is paired with the open-source FDnCNN neural denoiser to eliminate H.264 compression halos along edges.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-box-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+            </div>
+            <h3>Custom Box &amp; 4K Upscaling</h3>
+            <p>Need to clean a cropped video or upscale 1080p footage to 4K UHD? Switch to Custom Box or enable Lanczos 4K upscaling in one click.</p>
+          </div>
         </div>
       </div>
 
-      <div class="progress-bar-container">
-        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label">Progress</span>
-          <span class="stat-value" id="statPercent">0%</span>
+      <div class="card">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Does this remove invisible SynthID or text watermarks?</h3>
+            <p>No. This tool only removes the <strong>visible</strong> corner sparkle/logo on your own Google Gemini images and Veo videos. It does not alter invisible SynthID provenance signals or written text.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Why is this better than AI inpainting sites?</h3>
+            <p>AI inpainting tools repaint the corner from scratch, which often leaves blurry smudges over hair, text, or fabric. Reverse Alpha Blending mathematically recovers the true original pixels underneath.</p>
+          </div>
+          <div class="faq-item">
+            <h3>What if my image or video was cropped or resized?</h3>
+            <p>For resized or cropped videos, switch from <strong>Auto-Detect</strong> to <strong>Draw Custom Box</strong> in the Video Studio to target the exact watermark location manually.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Is it free and open source?</h3>
+            <p>Yes. There are no credits, accounts, or paywalls. You can inspect the source code and star the project on <a href="https://github.com/Mubthaseem/gemini-watermark-remover" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+          </div>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">Encoding Speed</span>
-          <span class="stat-value" id="statSpeed">--</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Processing FPS</span>
-          <span class="stat-value" id="statFps">--</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Estimated Time</span>
-          <span class="stat-value" id="statEta">Calculating...</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 4: RESULT & DOWNLOAD -->
-    <section id="resultSection" class="card result-card" style="display: none;">
-      <div class="result-header">
-        <div class="check-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <div>
-          <h2>Video Successfully Enhanced!</h2>
-          <p class="result-subtext">Watermark seamlessly erased &bull; 4K UHD Output ready to save</p>
-        </div>
-      </div>
-
-      <div class="video-player-wrapper">
-        <video id="resultVideo" controls playsinline></video>
-      </div>
-
-      <div class="result-actions">
-        <a id="downloadBtn" class="btn btn-download" href="#" download>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Download Clean 4K Video
-        </a>
-        <button type="button" class="btn btn-secondary" id="restartBtn" onclick="resetToUpload()">
-          Process Another Video
-        </button>
       </div>
     </section>
   </main>
 
-  <!-- HOW TO USE POPUP MODAL -->
-  <div class="modal-backdrop" id="guideModal" style="display: none;">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <div class="guide-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </div>
-          <div>
-            <h3>How to Use Studio</h3>
-            <p>Quick Step-by-Step Guide &amp; Tips</p>
-          </div>
-        </div>
-        <button type="button" class="modal-close" id="closeGuideModalBtn" aria-label="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="guide-steps">
-          <div class="guide-step">
-            <div class="step-num">1</div>
-            <div class="step-content">
-              <h4 class="step-title">Upload Videos</h4>
-              <p class="step-desc">Drag &amp; drop or click <strong>Browse Video Files</strong>. Select <strong>multiple files</strong> at once for batch processing.</p>
-              <span class="step-tag">MP4 &bull; MOV &bull; WEBM &bull; MKV</span>
-            </div>
-          </div>
-          <div class="guide-step">
-            <div class="step-num">2</div>
-            <div class="step-content">
-              <h4 class="step-title">Batch Queue</h4>
-              <p class="step-desc">Use the <strong>Batch Queue</strong> panel to pick the same mode for all videos, then click <strong>Start All</strong>. Each video is processed in order.</p>
-            </div>
-          </div>
-          <div class="guide-step">
-            <div class="step-num">3</div>
-            <div class="step-content">
-              <h4 class="step-title">Watermark Target Region</h4>
-              <p class="step-desc">Use <strong>Auto-Detect</strong> for Google Veo/Gemini, or click <strong>Draw Custom Box</strong> on the video frame to select any logo or text.</p>
-            </div>
-          </div>
-          <div class="guide-step">
-            <div class="step-num">4</div>
-            <div class="step-content">
-              <h4 class="step-title">Process &amp; Save</h4>
-              <p class="step-desc">Click <strong>Start 4K Enhancer &amp; Clean</strong>. When finished, preview the video and click <strong>Download Clean 4K Video</strong>.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="guide-tip-box">
-          <div class="guide-tip-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-            </svg>
-            Quick Tips
-          </div>
-          <p class="guide-tip-text">
-            &bull; Batch: select all files at once from the upload zone or use <strong>+ Add More</strong>.<br>
-            &bull; Formats: <strong>9:16 Shorts/Reels</strong> &amp; <strong>16:9 Landscape</strong>.<br>
-            &bull; Audio is preserved without quality loss.<br>
-            &bull; Press <kbd>Ctrl</kbd> + <kbd>F5</kbd> for a hard reset anytime.
-          </p>
-        </div>
-
-        <div style="margin-top: 18px; text-align: center;">
-          <a href="guide.html" target="_blank" style="color: var(--accent-cyan); font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-            <span>Open as full separate page</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-          </a>
-        </div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Gemini Watermark Remover — Open Source (MIT) • For user-owned AI-generated media only.</div>
+      <div class="footer-links">
+        <a href="guide.html">Guide</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+        <a href="https://github.com/Mubthaseem/gemini-watermark-remover" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
-  </div>
+  </footer>
 
-  <script src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>
